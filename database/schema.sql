@@ -1,0 +1,98 @@
+-- University Lost & Found Portal: PostgreSQL schema
+-- Matches backend/app/models.py. Run: psql -d lostfound -f database/schema.sql
+
+BEGIN;
+
+DROP TABLE IF EXISTS audit_logs, notifications, feedback, claims, report_images, reports, users CASCADE;
+DROP TYPE IF EXISTS role_t, report_type_t, report_status_t, claim_status_t;
+
+CREATE TYPE role_t          AS ENUM ('student', 'staff', 'admin');
+CREATE TYPE report_type_t   AS ENUM ('lost', 'found');
+CREATE TYPE report_status_t AS ENUM ('open', 'claimed', 'returned', 'closed');
+CREATE TYPE claim_status_t  AS ENUM ('pending', 'approved', 'rejected');
+
+-- Accounts (students, staff, admins)
+CREATE TABLE users (
+    id            SERIAL PRIMARY KEY,
+    full_name     VARCHAR(120) NOT NULL,
+    email         VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,           -- bcrypt hash, never plain text
+    role          role_t       NOT NULL DEFAULT 'student',
+    is_active     BOOLEAN      NOT NULL DEFAULT TRUE,
+    created_at    TIMESTAMP    NOT NULL DEFAULT now()
+);
+
+-- Lost and found reports
+CREATE TABLE reports (
+    id          SERIAL PRIMARY KEY,
+    owner_id    INTEGER         NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    type        report_type_t   NOT NULL,
+    title       VARCHAR(150)    NOT NULL,
+    description TEXT            NOT NULL,
+    category    VARCHAR(60)     NOT NULL,
+    location    VARCHAR(150)    NOT NULL,
+    date_event  TIMESTAMP       NOT NULL,
+    status      report_status_t NOT NULL DEFAULT 'open',
+    created_at  TIMESTAMP       NOT NULL DEFAULT now()
+);
+
+-- Photos attached to a report
+CREATE TABLE report_images (
+    id        SERIAL PRIMARY KEY,
+    report_id INTEGER      NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
+    file_path VARCHAR(255) NOT NULL
+);
+
+-- Ownership claims, reviewed by an admin
+CREATE TABLE claims (
+    id          SERIAL PRIMARY KEY,
+    report_id   INTEGER        NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
+    claimant_id INTEGER        NOT NULL REFERENCES users(id)   ON DELETE CASCADE,
+    proof_text  TEXT           NOT NULL,
+    status      claim_status_t NOT NULL DEFAULT 'pending',
+    reviewed_by INTEGER        REFERENCES users(id) ON DELETE SET NULL,
+    created_at  TIMESTAMP      NOT NULL DEFAULT now()
+);
+
+CREATE TABLE feedback (
+    id         SERIAL PRIMARY KEY,
+    user_id    INTEGER   NOT NULL REFERENCES users(id)  ON DELETE CASCADE,
+    claim_id   INTEGER   REFERENCES claims(id) ON DELETE SET NULL,
+    rating     INTEGER   NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment    TEXT      NOT NULL DEFAULT '',
+    created_at TIMESTAMP NOT NULL DEFAULT now()
+);
+
+CREATE TABLE notifications (
+    id         SERIAL PRIMARY KEY,
+    user_id    INTEGER      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    message    VARCHAR(255) NOT NULL,
+    is_read    BOOLEAN      NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP    NOT NULL DEFAULT now()
+);
+
+-- Record of important actions (logins, claim decisions, deletions)
+CREATE TABLE audit_logs (
+    id         SERIAL PRIMARY KEY,
+    actor_id   INTEGER      REFERENCES users(id) ON DELETE SET NULL,
+    action     VARCHAR(100) NOT NULL,
+    detail     TEXT         NOT NULL DEFAULT '',
+    created_at TIMESTAMP    NOT NULL DEFAULT now()
+);
+
+-- Indexes for search, filters and dashboards
+CREATE INDEX idx_reports_owner    ON reports(owner_id);
+CREATE INDEX idx_reports_type     ON reports(type);
+CREATE INDEX idx_reports_status   ON reports(status);
+CREATE INDEX idx_reports_category ON reports(category);
+CREATE INDEX idx_reports_created  ON reports(created_at DESC);
+CREATE INDEX idx_claims_report    ON claims(report_id);
+CREATE INDEX idx_claims_status    ON claims(status);
+CREATE INDEX idx_notif_user       ON notifications(user_id, is_read);
+CREATE INDEX idx_audit_created    ON audit_logs(created_at DESC);
+
+-- A student can have only one pending claim per report
+CREATE UNIQUE INDEX uq_one_pending_claim
+    ON claims(report_id, claimant_id) WHERE status = 'pending';
+
+COMMIT;
