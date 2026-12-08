@@ -9,6 +9,7 @@ Read the code in this order. Each file has a numbered LESSON in its header comme
 | 4 | `app/deps.py` | Dependency injection (`Depends`), current user, role check |
 | 5 | `app/routers/auth.py` | Endpoints: path, method, body, status codes |
 | 6 | `app/routers/admin.py` | Protecting a route by role |
+| 9-11 | `app/routers/reports.py` | Query parameters, building a search query, business rules |
 | 7 | `app/main.py` | App setup, routers, CORS, startup |
 | 8 | `tests/` | Testing with `TestClient` and a throw-away database |
 
@@ -29,8 +30,8 @@ Open http://127.0.0.1:8000/docs, then:
 
 ## Exercises (do these next, in order)
 1. Add `full_name` change: `PATCH /auth/me` (new schema `UserUpdate`).
-2. Add `POST /reports` (logged-in users) using a `ReportCreate` schema and the `Report` model.
-3. Add `GET /reports` with `?type=`, `?category=`, `?q=` filters and `skip`/`limit` paging (SRS FR-24 to FR-30).
+2. (Done: reports with search, filters and paging. Read `routers/reports.py` and its tests.)
+3. Add a filter `?mine=true&status=closed` test of your own, then add `GET /reports/stats` (counts per type).
 4. Add `POST /reports/{id}/claims`, then admin `PATCH /claims/{id}` to approve or reject.
 5. Write a test for each new endpoint before moving on.
 
