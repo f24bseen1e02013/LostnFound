@@ -41,3 +41,11 @@ def make_admin(session_factory):
             db.commit()
         return email, password
     return _make
+
+
+@pytest.fixture(autouse=True)
+def isolated_uploads(tmp_path, monkeypatch):
+    """Every test saves photos into its own temporary folder, never into ./uploads."""
+    from app.config import settings
+    monkeypatch.setattr(settings, "upload_dir", str(tmp_path / "uploads"))
+    return tmp_path / "uploads"

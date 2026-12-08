@@ -7,7 +7,7 @@ LESSON 3 - FastAPI reads these classes and automatically:
 """
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field
 
 from .models import ReportStatus, ReportType, Role
 
@@ -63,6 +63,24 @@ class ReportStatusChange(BaseModel):
     note: str = Field(default="", max_length=255)
 
 
+class ImageOut(BaseModel):
+    id: int
+
+    @computed_field  # derived value: not stored, always built from the id
+    @property
+    def url(self) -> str:
+        return f"/images/{self.id}"
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class UploadRules(BaseModel):
+    """Shown to the user before uploading (FR-13)."""
+    allowed_types: list[str]
+    max_bytes: int
+    max_images_per_report: int
+
+
 class ReportOut(BaseModel):
     """FR-27 fields. No owner email or name here (FR-22); only admins also get owner_name."""
     id: int
@@ -76,6 +94,7 @@ class ReportOut(BaseModel):
     created_at: datetime
     is_mine: bool = False
     owner_name: str | None = None
+    images: list[ImageOut] = []
 
     model_config = ConfigDict(from_attributes=True)
 

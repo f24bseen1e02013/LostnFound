@@ -17,10 +17,11 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import delete, func, or_, select
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, selectinload
 
 from ..deps import CurrentUser, DbSession
 from ..models import AuditLog, Report, ReportStatus, ReportStatusHistory, ReportType, Role, User
+from ..uploads import delete_file
 from ..schemas import (
     ReportCreate, ReportOut, ReportPage, ReportStatusChange, ReportUpdate, StatusHistoryOut,
 )
@@ -134,7 +135,7 @@ def list_reports(
 
     total = db.scalar(select(func.count()).select_from(stmt.order_by(None).subquery())) or 0
     rows = db.scalars(
-        stmt.options(joinedload(Report.owner))  # load owners in the same query
+        stmt.options(joinedload(Report.owner), selectinload(Report.images))  # load owners and photos up front
         .order_by(Report.created_at.desc(), Report.id.desc())
         .offset((page - 1) * page_size).limit(page_size)
     ).unique().all()
@@ -175,7 +176,7 @@ def update_status(report_id: int, data: ReportStatusChange, user: CurrentUser, d
 
     if user.role == Role.admin:  # FR-21, FR-51
         if data.status in MODERATION_STATUSES and not note:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "A note is required for moderation actions")
+            raise HTTPException(422, "A note is required for moderation actions")
     elif report.owner_id == user.id:  # FR-19: owners may only close their own active report
         if not (report.status == ReportStatus.open and data.status == ReportStatus.closed):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "You can only close your own active report")
@@ -207,7 +208,10 @@ def delete_report(report_id: int, user: CurrentUser, db: DbSession):
     if report.claims:  # keep the record once someone has claimed the item
         raise HTTPException(status.HTTP_409_CONFLICT, "A report with claims cannot be deleted; close it instead")
     db.add(AuditLog(actor_id=user.id, action="report_deleted", detail=f"report {report.id}: {report.title}"))
+    files = [img.file_path for img in report.images]
     db.execute(delete(ReportStatusHistory).where(ReportStatusHistory.report_id == report.id))
     db.delete(report)  # images are removed with it (cascade on the relationship)
     db.commit()
+    for name in files:  # remove photos from disk only after the database change succeeded
+        delete_file(name)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
