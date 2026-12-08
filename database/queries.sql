@@ -19,10 +19,10 @@ WHERE c.claimant_id = 2 ORDER BY c.created_at DESC;
 -- Admin: claims waiting for review
 SELECT * FROM v_pending_claims ORDER BY created_at;
 
--- Admin: approve a claim and mark the item returned (run both in one transaction)
+-- Admin: approve a claim and mark the item claimed (run both in one transaction)
 BEGIN;
-UPDATE claims  SET status = 'approved', reviewed_by = 1 WHERE id = 1;
-UPDATE reports SET status = 'returned' WHERE id = (SELECT report_id FROM claims WHERE id = 1);
+UPDATE claims  SET status = 'approved', reviewed_by = 1, decided_at = now(), decision_note = '' WHERE id = 1;
+UPDATE reports SET status = 'claimed' WHERE id = (SELECT report_id FROM claims WHERE id = 1);
 INSERT INTO audit_logs (actor_id, action, detail) VALUES (1, 'claim_approved', 'Claim 1');
 COMMIT;
 

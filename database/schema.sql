@@ -61,9 +61,12 @@ CREATE TABLE claims (
     id          SERIAL PRIMARY KEY,
     report_id   INTEGER        NOT NULL REFERENCES reports(id) ON DELETE CASCADE,
     claimant_id INTEGER        NOT NULL REFERENCES users(id)   ON DELETE CASCADE,
-    proof_text  TEXT           NOT NULL,
+    proof_text  TEXT           NOT NULL,                 -- claimant's explanation (FR-32)
+    identifying_details TEXT   NOT NULL DEFAULT '',      -- optional extra proof (FR-32)
     status      claim_status_t NOT NULL DEFAULT 'pending',
     reviewed_by INTEGER        REFERENCES users(id) ON DELETE SET NULL,
+    decision_note VARCHAR(500) NOT NULL DEFAULT '',      -- required when rejecting (FR-38)
+    decided_at  TIMESTAMP,                               -- FR-39
     created_at  TIMESTAMP      NOT NULL DEFAULT now()
 );
 
@@ -80,6 +83,7 @@ CREATE TABLE notifications (
     id         SERIAL PRIMARY KEY,
     user_id    INTEGER      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     message    VARCHAR(255) NOT NULL,
+    report_id  INTEGER      REFERENCES reports(id) ON DELETE CASCADE,   -- what the notification is about
     is_read    BOOLEAN      NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP    NOT NULL DEFAULT now()
 );
@@ -101,6 +105,7 @@ CREATE INDEX idx_reports_category ON reports(category);
 CREATE INDEX idx_reports_created  ON reports(created_at DESC);
 CREATE INDEX idx_history_report   ON report_status_history(report_id, created_at);
 CREATE INDEX idx_claims_report    ON claims(report_id);
+CREATE INDEX idx_claims_claimant  ON claims(claimant_id);
 CREATE INDEX idx_claims_status    ON claims(status);
 CREATE INDEX idx_notif_user       ON notifications(user_id, is_read);
 CREATE INDEX idx_audit_created    ON audit_logs(created_at DESC);
