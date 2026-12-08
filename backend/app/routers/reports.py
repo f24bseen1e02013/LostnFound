@@ -21,6 +21,7 @@ from sqlalchemy.orm import joinedload, selectinload
 
 from ..deps import CurrentUser, DbSession
 from ..models import AuditLog, Report, ReportStatus, ReportStatusHistory, ReportType, Role, User
+from ..notifications import notify
 from ..uploads import delete_file
 from ..schemas import (
     ReportCreate, ReportOut, ReportPage, ReportStatusChange, ReportUpdate, StatusHistoryOut,
@@ -184,6 +185,9 @@ def update_status(report_id: int, data: ReportStatusChange, user: CurrentUser, d
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed")
 
     change_status(db, report, data.status, user, note)
+    if user.role == Role.admin and data.status in MODERATION_STATUSES and report.owner_id != user.id:
+        # FR-64: tell the owner about a material moderation action on their report
+        notify(db, report.owner_id, f'Your report "{report.title}" was set to {data.status.value}. Reason: {note}', report.id)
     db.commit()
     db.refresh(report)
     return to_out(report, user)

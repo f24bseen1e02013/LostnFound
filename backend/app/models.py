@@ -2,7 +2,7 @@
 import enum
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum, ForeignKey, String, Text, func
+from sqlalchemy import DateTime, Enum, ForeignKey, Index, String, Text, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -93,15 +93,25 @@ class ReportImage(Base):
 
 class Claim(Base):
     __tablename__ = "claims"
+    # FR-33: one PENDING claim per student per report, enforced by the database itself.
+    __table_args__ = (
+        Index("uq_one_pending_claim", "report_id", "claimant_id", unique=True,
+              postgresql_where=text("status = 'pending'"), sqlite_where=text("status = 'pending'")),
+    )
     id: Mapped[int] = mapped_column(primary_key=True)
     report_id: Mapped[int] = mapped_column(ForeignKey("reports.id"), index=True)
-    claimant_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    proof_text: Mapped[str] = mapped_column(Text)
+    claimant_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    proof_text: Mapped[str] = mapped_column(Text)  # the claimant's explanation (FR-32)
+    identifying_details: Mapped[str] = mapped_column(Text, default="")  # optional extra proof (FR-32)
     status: Mapped[ClaimStatus] = mapped_column(Enum(ClaimStatus, name="claim_status_t"), default=ClaimStatus.pending)
     reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    decision_note: Mapped[str] = mapped_column(String(500), default="")  # FR-38, FR-39
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)  # FR-39
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     report: Mapped[Report] = relationship(back_populates="claims")
+    # Two columns point at users (claimant and reviewer), so say which one this relationship uses.
+    claimant: Mapped[User] = relationship(foreign_keys=[claimant_id])
 
 
 class Feedback(Base):
@@ -119,6 +129,7 @@ class Notification(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     message: Mapped[str] = mapped_column(String(255))
+    report_id: Mapped[int | None] = mapped_column(ForeignKey("reports.id", ondelete="CASCADE"), nullable=True)
     is_read: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 

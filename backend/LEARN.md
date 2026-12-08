@@ -11,6 +11,7 @@ Read the code in this order. Each file has a numbered LESSON in its header comme
 | 6 | `app/routers/admin.py` | Protecting a route by role |
 | 9-11 | `app/routers/reports.py` | Query parameters, building a search query, business rules |
 | 12 | `app/uploads.py`, `app/routers/images.py` | Safe file uploads: magic bytes, size limits, random names |
+| 13-14 | `app/routers/claims.py`, `notifications.py` | Workflows with states, one commit for many changes, privacy |
 | 7 | `app/main.py` | App setup, routers, CORS, startup |
 | 8 | `tests/` | Testing with `TestClient` and a throw-away database |
 

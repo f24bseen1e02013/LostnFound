@@ -45,8 +45,11 @@ erDiagram
              int report_id FK
              int claimant_id FK
              text proof_text
+             text identifying_details
              enum status
              int reviewed_by FK
+             string decision_note
+             datetime decided_at
              datetime created_at }
     FEEDBACK { int id PK
                int user_id FK
@@ -56,6 +59,7 @@ erDiagram
                datetime created_at }
     NOTIFICATIONS { int id PK
                     int user_id FK
+                    int report_id FK
                     string message
                     bool is_read
                     datetime created_at }

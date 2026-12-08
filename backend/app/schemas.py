@@ -6,10 +6,11 @@ LESSON 3 - FastAPI reads these classes and automatically:
   * writes the /docs page
 """
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field
 
-from .models import ReportStatus, ReportType, Role
+from .models import ClaimStatus, ReportStatus, ReportType, Role
 
 
 class UserCreate(BaseModel):  # what the client sends to register
@@ -116,3 +117,82 @@ class StatusHistoryOut(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# ---------------------------------------------------------------- claims
+HANDOVER_NOTICE = (
+    "Approval in the portal does not complete the handover. Verify the item and follow the "
+    "university's agreed handover procedure."  # NFR-S02
+)
+
+
+class ClaimCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    explanation: str = Field(min_length=10, max_length=2000)  # FR-32: required
+    identifying_details: str = Field(default="", max_length=1000)  # FR-32: optional
+
+
+class ClaimDecision(BaseModel):
+    decision: Literal["approved", "rejected"]
+    note: str = Field(default="", max_length=500)
+
+
+class ClaimOut(BaseModel):
+    """What the claimant sees about their own claim (FR-35)."""
+    id: int
+    report_id: int
+    report_title: str
+    status: ClaimStatus
+    explanation: str
+    identifying_details: str
+    created_at: datetime
+    decided_at: datetime | None = None
+    decision_note: str = ""
+    notice: str | None = None  # shown on approved claims (NFR-S02)
+
+
+class AdminClaimOut(ClaimOut):
+    """Extra context an administrator needs to review a claim (FR-37)."""
+    claimant_id: int
+    claimant_name: str
+    claimant_registration_number: str | None = None
+    report_status: ReportStatus
+    report_description: str
+    report_location: str
+
+
+class ClaimPage(BaseModel):
+    items: list[ClaimOut]
+    total: int
+    page: int
+    page_size: int
+    pages: int
+
+
+class AdminClaimPage(BaseModel):
+    items: list[AdminClaimOut]
+    total: int
+    page: int
+    page_size: int
+    pages: int
+
+
+# ---------------------------------------------------------------- notifications
+class NotificationOut(BaseModel):
+    id: int
+    message: str
+    report_id: int | None = None
+    is_read: bool
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class NotificationPage(BaseModel):
+    items: list[NotificationOut]
+    total: int
+    unread: int
+    page: int
+    page_size: int
+    pages: int
