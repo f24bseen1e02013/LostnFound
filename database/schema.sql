@@ -74,10 +74,12 @@ CREATE TABLE claims (
 CREATE TABLE feedback (
     id         SERIAL PRIMARY KEY,
     user_id    INTEGER   NOT NULL REFERENCES users(id)  ON DELETE CASCADE,
-    claim_id   INTEGER   REFERENCES claims(id) ON DELETE SET NULL,
-    rating     INTEGER   NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    claim_id   INTEGER   NOT NULL REFERENCES claims(id) ON DELETE CASCADE,   -- the approved claim = the recovery
+    rating     INTEGER   NOT NULL CHECK (rating >= 1),   -- upper limit is set in the app config (SRS TBD-09)
     comment    TEXT      NOT NULL DEFAULT '',
-    created_at TIMESTAMP NOT NULL DEFAULT now()
+    reopened   BOOLEAN   NOT NULL DEFAULT FALSE,         -- admin allowed the author to correct it (FR-56)
+    created_at TIMESTAMP NOT NULL DEFAULT now(),
+    CONSTRAINT uq_feedback_user_claim UNIQUE (user_id, claim_id)   -- no duplicate feedback (FR-56)
 );
 
 CREATE TABLE notifications (
@@ -107,6 +109,7 @@ CREATE INDEX idx_reports_created  ON reports(created_at DESC);
 CREATE INDEX idx_history_report   ON report_status_history(report_id, created_at);
 CREATE INDEX idx_claims_report    ON claims(report_id);
 CREATE INDEX idx_claims_claimant  ON claims(claimant_id);
+CREATE INDEX idx_feedback_claim   ON feedback(claim_id);
 CREATE INDEX idx_claims_status    ON claims(status);
 CREATE INDEX idx_notif_user       ON notifications(user_id, is_read);
 CREATE INDEX idx_audit_created    ON audit_logs(created_at DESC);

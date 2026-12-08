@@ -57,6 +57,7 @@ erDiagram
                int claim_id FK
                int rating
                text comment
+               bool reopened
                datetime created_at }
     NOTIFICATIONS { int id PK
                     int user_id FK

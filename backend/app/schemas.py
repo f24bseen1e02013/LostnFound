@@ -205,3 +205,113 @@ class NotificationPage(BaseModel):
     page: int
     page_size: int
     pages: int
+
+
+# ---------------------------------------------------------------- feedback
+class FeedbackRules(BaseModel):
+    """The scale shown to the student BEFORE they submit (FR-55)."""
+    min_rating: int
+    max_rating: int
+    max_comment_length: int
+
+
+class FeedbackCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    rating: int = Field(ge=1)  # the upper limit comes from the configured scale (FR-57)
+    comment: str = Field(default="", max_length=2000)  # the configured limit is checked in the endpoint
+
+
+class FeedbackOut(BaseModel):
+    id: int
+    claim_id: int
+    report_id: int
+    report_title: str
+    rating: int
+    comment: str
+    created_at: datetime
+    reopened: bool
+
+
+class AdminFeedbackOut(FeedbackOut):
+    author_id: int
+    author_name: str
+
+
+class FeedbackPage(BaseModel):
+    items: list[FeedbackOut]
+    total: int
+    page: int
+    page_size: int
+    pages: int
+
+
+class AdminFeedbackPage(BaseModel):
+    items: list[AdminFeedbackOut]
+    total: int
+    average_rating: float | None = None
+    page: int
+    page_size: int
+    pages: int
+
+
+class EligibleRecovery(BaseModel):
+    claim_id: int
+    report_id: int
+    report_title: str
+    feedback_submitted: bool
+
+
+# ---------------------------------------------------------------- admin tools and dashboards
+class UserPage(BaseModel):
+    items: list[UserOut]
+    total: int
+    page: int
+    page_size: int
+    pages: int
+
+
+class UserStatusChange(BaseModel):
+    is_active: bool
+    reason: str = Field(default="", max_length=255)
+
+
+class ActivityOut(BaseModel):
+    id: int
+    actor_id: int | None
+    actor_name: str | None
+    action: str
+    detail: str
+    created_at: datetime
+
+
+class ActivityPage(BaseModel):
+    items: list[ActivityOut]
+    total: int
+    page: int
+    page_size: int
+    pages: int
+
+
+class AdminDashboard(BaseModel):
+    """FR-43, FR-44, FR-62."""
+    active_lost_reports: int
+    active_found_reports: int
+    pending_claims: int
+    claimed_reports: int
+    returned_reports: int
+    hidden_reports: int
+    users_total: int
+    users_active: int
+    feedback_count: int
+    recent_reports: list[ReportOut]
+    recent_activity: list[ActivityOut]
+
+
+class StudentDashboard(BaseModel):
+    """FR-61: my reports, my claims and their current statuses."""
+    reports_by_status: dict[str, int]
+    claims_by_status: dict[str, int]
+    unread_notifications: int
+    recent_reports: list[ReportOut]
+    recent_claims: list[ClaimOut]
