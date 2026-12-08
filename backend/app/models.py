@@ -24,12 +24,19 @@ class ReportStatus(str, enum.Enum):
     claimed = "claimed"
     returned = "returned"
     closed = "closed"
+    hidden = "hidden"  # admin moderation (FR-21)
+    duplicate = "duplicate"
+    removed = "removed"
 
 
 class ClaimStatus(str, enum.Enum):
     pending = "pending"
     approved = "approved"
     rejected = "rejected"
+
+
+# One shared Enum object so the same Postgres type is used by every column that needs it.
+ReportStatusType = Enum(ReportStatus, name="report_status_t")
 
 
 class User(Base):
@@ -55,12 +62,24 @@ class Report(Base):
     category: Mapped[str] = mapped_column(String(60), index=True)
     location: Mapped[str] = mapped_column(String(150))
     date_event: Mapped[datetime] = mapped_column(DateTime)
-    status: Mapped[ReportStatus] = mapped_column(Enum(ReportStatus, name="report_status_t"), default=ReportStatus.open, index=True)
+    status: Mapped[ReportStatus] = mapped_column(ReportStatusType, default=ReportStatus.open, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     owner: Mapped[User] = relationship(back_populates="reports")
     images: Mapped[list["ReportImage"]] = relationship(back_populates="report", cascade="all, delete-orphan")
     claims: Mapped[list["Claim"]] = relationship(back_populates="report")
+
+
+class ReportStatusHistory(Base):
+    """Every status change with the actor responsible (FR-20)."""
+    __tablename__ = "report_status_history"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    report_id: Mapped[int] = mapped_column(ForeignKey("reports.id"), index=True)
+    old_status: Mapped[ReportStatus | None] = mapped_column(ReportStatusType, nullable=True)
+    new_status: Mapped[ReportStatus] = mapped_column(ReportStatusType)
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    note: Mapped[str] = mapped_column(String(255), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 
 class ReportImage(Base):

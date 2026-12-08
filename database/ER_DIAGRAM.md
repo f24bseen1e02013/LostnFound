@@ -9,6 +9,8 @@ erDiagram
     USERS ||--o{ NOTIFICATIONS : "receives"
     USERS ||--o{ AUDIT_LOGS : "performs"
     REPORTS ||--o{ REPORT_IMAGES : "has"
+    REPORTS ||--o{ REPORT_STATUS_HISTORY : "logs"
+    USERS ||--o{ REPORT_STATUS_HISTORY : "changes"
     REPORTS ||--o{ CLAIMS : "receives"
     CLAIMS ||--o{ FEEDBACK : "about"
 
@@ -29,6 +31,13 @@ erDiagram
               datetime date_event
               enum status
               datetime created_at }
+    REPORT_STATUS_HISTORY { int id PK
+                            int report_id FK
+                            enum old_status
+                            enum new_status
+                            int actor_id FK
+                            string note
+                            datetime created_at }
     REPORT_IMAGES { int id PK
                     int report_id FK
                     string file_path }
@@ -59,7 +68,8 @@ erDiagram
 
 ## Key rules
 - Roles: `student`, `staff`, `admin`.
-- Report status: `open` → `claimed` → `returned` (or `closed`).
+- Report status: `open` → `claimed` → `returned`; owners can set `closed`; admins can set `hidden`, `duplicate` or `removed` (with a note). Only `open` reports show in default search.
+- Every status change is stored in `report_status_history` with who made it (FR-20).
 - Claim status: `pending` → `approved` or `rejected`, set by an admin (`reviewed_by`).
 - A student can have only one pending claim per report.
 - Deleting a user removes their reports, claims and notifications; audit logs are kept (`actor_id` becomes NULL).
