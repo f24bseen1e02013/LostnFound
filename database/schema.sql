@@ -3,6 +3,7 @@
 
 BEGIN;
 
+DROP VIEW IF EXISTS v_open_reports, v_pending_claims, v_dashboard_stats;
 DROP TABLE IF EXISTS audit_logs, notifications, feedback, claims, report_images, reports, users CASCADE;
 DROP TYPE IF EXISTS role_t, report_type_t, report_status_t, claim_status_t;
 
@@ -94,5 +95,25 @@ CREATE INDEX idx_audit_created    ON audit_logs(created_at DESC);
 -- A student can have only one pending claim per report
 CREATE UNIQUE INDEX uq_one_pending_claim
     ON claims(report_id, claimant_id) WHERE status = 'pending';
+
+-- Handy views for the API and admin dashboard
+CREATE VIEW v_open_reports AS
+SELECT r.*, u.full_name AS owner_name
+FROM reports r JOIN users u ON u.id = r.owner_id
+WHERE r.status = 'open';
+
+CREATE VIEW v_pending_claims AS
+SELECT c.id, c.report_id, r.title AS item_title, c.claimant_id,
+       u.full_name AS claimant_name, c.proof_text, c.created_at
+FROM claims c
+JOIN reports r ON r.id = c.report_id
+JOIN users   u ON u.id = c.claimant_id
+WHERE c.status = 'pending';
+
+CREATE VIEW v_dashboard_stats AS
+SELECT (SELECT count(*) FROM reports)                              AS total_reports,
+       (SELECT count(*) FROM reports WHERE status = 'open')        AS open_reports,
+       (SELECT count(*) FROM reports WHERE status = 'returned')    AS returned_reports,
+       (SELECT count(*) FROM claims  WHERE status = 'pending')     AS pending_claims;
 
 COMMIT;

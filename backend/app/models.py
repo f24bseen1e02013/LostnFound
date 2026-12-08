@@ -38,7 +38,7 @@ class User(Base):
     full_name: Mapped[str] = mapped_column(String(120))
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     password_hash: Mapped[str] = mapped_column(String(255))
-    role: Mapped[Role] = mapped_column(Enum(Role), default=Role.student)
+    role: Mapped[Role] = mapped_column(Enum(Role, name="role_t"), default=Role.student)
     is_active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
@@ -49,13 +49,13 @@ class Report(Base):
     __tablename__ = "reports"
     id: Mapped[int] = mapped_column(primary_key=True)
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
-    type: Mapped[ReportType] = mapped_column(Enum(ReportType), index=True)
+    type: Mapped[ReportType] = mapped_column(Enum(ReportType, name="report_type_t"), index=True)
     title: Mapped[str] = mapped_column(String(150))
     description: Mapped[str] = mapped_column(Text)
     category: Mapped[str] = mapped_column(String(60), index=True)
     location: Mapped[str] = mapped_column(String(150))
     date_event: Mapped[datetime] = mapped_column(DateTime)
-    status: Mapped[ReportStatus] = mapped_column(Enum(ReportStatus), default=ReportStatus.open, index=True)
+    status: Mapped[ReportStatus] = mapped_column(Enum(ReportStatus, name="report_status_t"), default=ReportStatus.open, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
     owner: Mapped[User] = relationship(back_populates="reports")
@@ -78,7 +78,7 @@ class Claim(Base):
     report_id: Mapped[int] = mapped_column(ForeignKey("reports.id"), index=True)
     claimant_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     proof_text: Mapped[str] = mapped_column(Text)
-    status: Mapped[ClaimStatus] = mapped_column(Enum(ClaimStatus), default=ClaimStatus.pending)
+    status: Mapped[ClaimStatus] = mapped_column(Enum(ClaimStatus, name="claim_status_t"), default=ClaimStatus.pending)
     reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 

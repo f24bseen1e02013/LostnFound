@@ -6,6 +6,7 @@ PostgreSQL schema for the portal. Owner: Muhammad Mubashir Nawaz.
 |---|---|
 | `schema.sql` | Creates enums, tables, constraints and indexes |
 | `seed.sql` | Sample data for development |
+| `queries.sql` | Example queries for search, claims and the admin dashboard |
 | `ER_DIAGRAM.md` | Entity relationship diagram and rules |
 
 ## Setup
