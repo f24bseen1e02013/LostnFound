@@ -18,6 +18,7 @@ CREATE TABLE users (
     id            SERIAL PRIMARY KEY,
     full_name     VARCHAR(120) NOT NULL,
     email         VARCHAR(255) NOT NULL UNIQUE,
+    registration_number VARCHAR(30) UNIQUE,        -- students only (FR-01, FR-02); NULL for admin/staff
     password_hash VARCHAR(255) NOT NULL,           -- bcrypt hash, never plain text
     role          role_t       NOT NULL DEFAULT 'student',
     is_active     BOOLEAN      NOT NULL DEFAULT TRUE,

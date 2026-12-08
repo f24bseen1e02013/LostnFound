@@ -8,7 +8,7 @@ LESSON 3 - FastAPI reads these classes and automatically:
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field, field_validator
 
 from .models import ClaimStatus, ReportStatus, ReportType, Role
 
@@ -16,13 +16,22 @@ from .models import ClaimStatus, ReportStatus, ReportType, Role
 class UserCreate(BaseModel):  # what the client sends to register
     full_name: str = Field(min_length=2, max_length=120)
     email: EmailStr
+    # FR-01. The exact format is still open (SRS TBD-02), so we only check it is a sensible code.
+    registration_number: str = Field(min_length=3, max_length=30, pattern=r"^[A-Za-z0-9][A-Za-z0-9\-/]*$")
     password: str = Field(min_length=8, max_length=72)
+
+    @field_validator("registration_number", mode="before")
+    @classmethod
+    def normalise_registration_number(cls, value):
+        # "before" validators run first: trim spaces and upper-case so "f24-001" == "F24-001".
+        return value.strip().upper() if isinstance(value, str) else value
 
 
 class UserOut(BaseModel):  # what we send back
     id: int
     full_name: str
     email: EmailStr
+    registration_number: str | None = None
     role: Role
     is_active: bool
 
