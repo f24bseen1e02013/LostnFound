@@ -12,7 +12,9 @@ REPORT = {
 
 
 def signup(client, email, name="Some Student", password="password123"):
-    client.post("/auth/register", json={"full_name": name, "email": email, "password": password})
+    reg = "R-" + email.split("@")[0].upper()  # unique per test user, e.g. R-ALICE
+    client.post("/auth/register", json={"full_name": name, "email": email,
+                                        "registration_number": reg, "password": password})
     return login(client, email, password)
 
 

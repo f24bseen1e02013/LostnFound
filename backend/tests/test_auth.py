@@ -1,4 +1,5 @@
-STUDENT = {"full_name": "Test Student", "email": "Student@Example.com", "password": "password123"}
+STUDENT = {"full_name": "Test Student", "email": "Student@Example.com",
+           "registration_number": "f24-bseen-001", "password": "password123"}
 
 
 def register(client, **over):
@@ -60,3 +61,26 @@ def test_student_cannot_use_admin_route_but_admin_can(client, make_admin):
     admin_token = login(client, email, pw).json()["access_token"]
     r = client.get("/admin/users", headers=auth(admin_token))
     assert r.status_code == 200 and len(r.json()) == 2
+
+
+def test_registration_number_is_required_and_normalised(client):
+    body = {k: v for k, v in STUDENT.items() if k != "registration_number"}
+    assert client.post("/auth/register", json=body).status_code == 422
+    r = register(client)
+    assert r.status_code == 201 and r.json()["registration_number"] == "F24-BSEEN-001"
+
+
+def test_registration_number_format_is_checked(client):
+    assert register(client, registration_number="ab").status_code == 422
+    assert register(client, registration_number="bad number!").status_code == 422
+
+
+def test_duplicate_registration_number_rejected(client):
+    register(client)
+    assert register(client, email="other@example.com", registration_number="F24-BSEEN-001").status_code == 409
+
+
+def test_login_with_registration_number(client):
+    register(client)
+    r = client.post("/auth/login", data={"username": " f24-bseen-001 ", "password": "password123"})
+    assert r.status_code == 200 and "access_token" in r.json()

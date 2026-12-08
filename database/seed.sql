@@ -3,10 +3,10 @@
 
 BEGIN;
 
-INSERT INTO users (full_name, email, password_hash, role) VALUES
- ('Admin User',     'admin@example.com',    'PLACEHOLDER_HASH', 'admin'),
- ('Sample Student', 'student1@example.com', 'PLACEHOLDER_HASH', 'student'),
- ('Second Student', 'student2@example.com', 'PLACEHOLDER_HASH', 'student');
+INSERT INTO users (full_name, email, registration_number, password_hash, role) VALUES
+ ('Admin User',     'admin@example.com',    NULL,         'PLACEHOLDER_HASH', 'admin'),
+ ('Sample Student', 'student1@example.com', 'SAMPLE-001', 'PLACEHOLDER_HASH', 'student'),
+ ('Second Student', 'student2@example.com', 'SAMPLE-002', 'PLACEHOLDER_HASH', 'student');
 
 INSERT INTO reports (owner_id, type, title, description, category, location, date_event, status) VALUES
  (2, 'lost',  'Blue water bottle',       'Dark blue steel bottle with a dent near the base.',          'Other',           'Main Library',          '2026-12-03', 'open'),

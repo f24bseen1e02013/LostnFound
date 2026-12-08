@@ -11,7 +11,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy import select
+from sqlalchemy import or_, select
+from sqlalchemy.exc import IntegrityError
 
 from ..deps import CurrentUser, DbSession
 from ..models import AuditLog, Role, User
@@ -24,28 +25,39 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 @router.post("/register", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register(data: UserCreate, db: DbSession):
     email = data.email.lower()
-    if db.scalar(select(User).where(User.email == email)):
-        raise HTTPException(status.HTTP_409_CONFLICT, "An account with this email already exists")
+    reg = data.registration_number
+    exists = db.scalar(select(User).where(or_(User.email == email, User.registration_number == reg)))
+    if exists:  # FR-02: reject a duplicate email or registration number
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            "An account with this email or registration number already exists")
 
     # The role is always "student" here. Never let a client choose its own role.
     user = User(
         full_name=data.full_name.strip(),
         email=email,
+        registration_number=reg,
         password_hash=hash_password(data.password),
         role=Role.student,
     )
     db.add(user)
     db.flush()  # sends the INSERT so user.id exists, but is not committed yet
     db.add(AuditLog(actor_id=user.id, action="register", detail=email))
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:  # two people registering the same value at the same moment
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            "An account with this email or registration number already exists")
     db.refresh(user)
     return user  # response_model=UserOut strips everything except the safe fields
 
 
 @router.post("/login", response_model=Token)
 def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DbSession):
-    # OAuth2 forms always call the login field "username"; we use it for the email.
-    user = db.scalar(select(User).where(User.email == form.username.lower()))
+    # OAuth2 forms always call the login field "username". Accept the email OR the registration number.
+    ident = form.username.strip()
+    column, value = (User.email, ident.lower()) if "@" in ident else (User.registration_number, ident.upper())
+    user = db.scalar(select(User).where(column == value))
     # Same error for "no such user" and "wrong password" so attackers learn nothing.
     if user is None or not user.is_active or not verify_password(form.password, user.password_hash):
         raise HTTPException(
