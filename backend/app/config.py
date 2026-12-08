@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     max_image_bytes: int = 5 * 1024 * 1024  # 5 MB
     max_images_per_report: int = 5
 
+    # Feedback policy (SRS TBD-09 is open): rating scale 1..N and comment length
+    feedback_max_rating: int = 5
+    feedback_max_comment: int = 500
+
     model_config = SettingsConfigDict(env_file=".env")
 
 

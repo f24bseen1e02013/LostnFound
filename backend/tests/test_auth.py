@@ -60,7 +60,7 @@ def test_student_cannot_use_admin_route_but_admin_can(client, make_admin):
     email, pw = make_admin()
     admin_token = login(client, email, pw).json()["access_token"]
     r = client.get("/admin/users", headers=auth(admin_token))
-    assert r.status_code == 200 and len(r.json()) == 2
+    assert r.status_code == 200 and r.json()["total"] == 2 and len(r.json()["items"]) == 2
 
 
 def test_registration_number_is_required_and_normalised(client):

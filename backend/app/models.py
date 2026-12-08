@@ -2,7 +2,7 @@
 import enum
 from datetime import datetime
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Index, String, Text, func, text
+from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Index, String, Text, UniqueConstraint, func, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -117,13 +117,22 @@ class Claim(Base):
 
 
 class Feedback(Base):
+    """A student's rating of a completed recovery, i.e. an approved claim (FR-54 to FR-59)."""
     __tablename__ = "feedback"
+    __table_args__ = (
+        UniqueConstraint("user_id", "claim_id", name="uq_feedback_user_claim"),  # FR-56: no duplicates
+        CheckConstraint("rating >= 1", name="ck_feedback_rating_positive"),
+    )
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-    claim_id: Mapped[int | None] = mapped_column(ForeignKey("claims.id"), nullable=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    claim_id: Mapped[int] = mapped_column(ForeignKey("claims.id", ondelete="CASCADE"), index=True)
     rating: Mapped[int]
     comment: Mapped[str] = mapped_column(Text, default="")
+    reopened: Mapped[bool] = mapped_column(default=False)  # an admin allowed the author to correct it (FR-56)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+    author: Mapped[User] = relationship(foreign_keys=[user_id])
+    claim: Mapped[Claim] = relationship(foreign_keys=[claim_id])
 
 
 class Notification(Base):
@@ -143,3 +152,5 @@ class AuditLog(Base):
     action: Mapped[str] = mapped_column(String(100))
     detail: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+    actor: Mapped[User | None] = relationship(foreign_keys=[actor_id])
