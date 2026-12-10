@@ -1,0 +1,26 @@
+name: Deploy API to Hugging Face Space
+
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/api-space.yml']
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Push backend to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}      # Settings > Secrets and variables > Actions > Secrets
+          HF_SPACE: ${{ vars.HF_SPACE }}         # Variables: e.g. muneeb/lostfound-api
+        run: |
+          mkdir space && cp -r backend/. space/
+          rm -f space/.env space/*.db && rm -rf space/uploads space/tests
+          printf -- '---\ntitle: Lost and Found API\nsdk: docker\napp_port: 7860\n---\n' > space/README.md
+          cd space
+          git init -q -b main
+          git config user.email "ci@example.com" && git config user.name "ci"
+          git add . && git commit -q -m "Deploy"
+          git push --force "https://${HF_SPACE%%/*}:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" HEAD:main

@@ -24,3 +24,11 @@ Replace `YOURUSER` with the GitHub account that owns the repo (`f24bseen1e02013`
 - The API sleeps after ~15 minutes idle; the first request afterwards takes about a minute.
 - Uploaded photos are stored on the API's disk, which the free plan wipes on every redeploy or restart. Fine for a demo; for real use move photos to cloud storage.
 - Free Render PostgreSQL databases expire after about 30 days; recreate it (or upgrade) to keep data.
+
+## Alternative: API on Hugging Face Spaces (free, no card needed)
+Use this if Render asks for payment. Database: free Neon (neon.tech).
+1. Create a Space at https://huggingface.co/new-space: SDK **Docker**, hardware **CPU basic (free)**, name `lostfound-api`.
+2. Space **Settings > Variables and secrets** add secrets: `DATABASE_URL` (Neon string), `SECRET_KEY`, `CORS_ORIGINS` (`https://YOURUSER.github.io`), `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+3. Create an access token with **write** permission at https://huggingface.co/settings/tokens.
+4. GitHub repo **Settings > Secrets and variables > Actions**: secret `HF_TOKEN` = that token; variable `HF_SPACE` = `yourhfname/lostfound-api`.
+5. Run **Actions > Deploy API to Hugging Face Space**. The API address is `https://yourhfname-lostfound-api.hf.space`; use it as the `API_URL` variable for the frontend.
