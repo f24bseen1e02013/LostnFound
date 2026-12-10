@@ -1,0 +1,314 @@
+/* =============================================================================
+   DESIGN TOKENS - one block per theme.
+
+   Components never use raw colours. They read these semantic tokens (var(--lf-surface),
+   var(--lf-text), var(--lf-accent) ...), so a theme is just a new block in this file.
+
+   HOW TO ADD A THEME
+     1. Copy a block below, change the [data-theme="..."] name and the values.
+     2. Add { id, name, description } to src/theme/themes.js.
+     3. Keep text on its surface at 4.5:1 contrast or better.
+   (Light themes use accent-text = accent. Dark themes use a lighter accent-text for links.)
+   ============================================================================= */
+
+:root { --lf-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+
+/* ---- Modern Dark: professional, minimal, premium. Graphite surfaces, thin borders, one restrained steel-blue accent, almost no shadow. */
+[data-theme="modern-dark"] {
+  color-scheme: dark;
+  --lf-background: #16171A;
+  --lf-surface: #1E1F23;
+  --lf-surface-secondary: #25272C;
+  --lf-surface-hover: #2B2D33;
+  --lf-surface-active: #33363D;
+  --lf-border: #2F3137;
+  --lf-border-strong: #464952;
+  --lf-text: #E6E7EA;
+  --lf-text-secondary: #B4B7BE;
+  --lf-text-muted: #9DA1AA;
+  --lf-text-disabled: #6A6E77;
+  --lf-accent: #6F9FD8;
+  --lf-accent-hover: #86B3E2;
+  --lf-accent-active: #5C8CC2;
+  --lf-accent-soft: rgba(111,159,216,.14);
+  --lf-accent-text: #8DB8EA;
+  --lf-on-accent: #0E1826;
+  --lf-success: #5FB382;
+  --lf-warning: #D9A441;
+  --lf-error: #EB7F76;
+  --lf-info: #7AB0D8;
+  --lf-success-soft: rgba(95,179,130,.14);
+  --lf-warning-soft: rgba(217,164,65,.14);
+  --lf-error-soft: rgba(229,115,107,.14);
+  --lf-info-soft: rgba(122,176,216,.14);
+  --lf-selection: rgba(111,159,216,.22);
+  --lf-focus: #8DB8EA;
+  --lf-input-background: #1A1B1F;
+  --lf-input-border: #70747E;
+  --lf-progress-track: #2B2D33;
+  --lf-progress-fill: #6F9FD8;
+  --lf-shadow: 0 1px 2px rgba(0,0,0,.35);
+  --lf-shadow-lg: 0 12px 32px rgba(0,0,0,.5);
+  --lf-radius: 8px;
+  --lf-radius-sm: 6px;
+  --lf-spacing: 0.95;
+  --lf-control-height: 38px;
+  --lf-font-size: 15px;
+  --lf-line-height: 1.5;
+  --lf-font-body: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lf-font-heading: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lf-heading-weight: 600;
+  --lf-heading-tracking: -0.01em;
+  --lf-label-transform: none;
+  --lf-label-size: 0.85rem;
+  --lf-label-tracking: 0;
+  --lf-nav-background: #1E1F23;
+  --lf-nav-text: #B4B7BE;
+  --lf-nav-border: #2F3137;
+  --lf-close-filter: invert(1) grayscale(100%) brightness(200%);
+  --lf-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23B4B7BE' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  --lf-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%230E1826' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  --lf-radio: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%230E1826'/%3e%3c/svg%3e");
+  --lf-switch-off: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%239DA1AA'/%3e%3c/svg%3e");
+  --lf-switch-on: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%230E1826'/%3e%3c/svg%3e");
+}
+
+/* ---- Clean Light: bright, highly readable productivity app. White surfaces on soft gray, dark text, hairline borders, very light shadows. */
+[data-theme="clean-light"] {
+  color-scheme: light;
+  --lf-background: #F4F5F7;
+  --lf-surface: #FFFFFF;
+  --lf-surface-secondary: #F8F9FA;
+  --lf-surface-hover: #F0F2F5;
+  --lf-surface-active: #E6E9EE;
+  --lf-border: #E1E4E8;
+  --lf-border-strong: #B9BFC8;
+  --lf-text: #1B1F24;
+  --lf-text-secondary: #4A5260;
+  --lf-text-muted: #5F6779;
+  --lf-text-disabled: #9AA1AD;
+  --lf-accent: #2D63C8;
+  --lf-accent-hover: #2454B0;
+  --lf-accent-active: #1C4596;
+  --lf-accent-soft: #E8F0FD;
+  --lf-accent-text: #2354B3;
+  --lf-on-accent: #FFFFFF;
+  --lf-success: #187544;
+  --lf-warning: #8F5A00;
+  --lf-error: #C23B31;
+  --lf-info: #2D63C8;
+  --lf-success-soft: #E6F4EC;
+  --lf-warning-soft: #FFF3DB;
+  --lf-error-soft: #FCEAE8;
+  --lf-info-soft: #E8F0FD;
+  --lf-selection: #DCE8FB;
+  --lf-focus: #2D63C8;
+  --lf-input-background: #FFFFFF;
+  --lf-input-border: #8A929E;
+  --lf-progress-track: #E6E9EE;
+  --lf-progress-fill: #2D63C8;
+  --lf-shadow: 0 1px 2px rgba(16,24,40,.07);
+  --lf-shadow-lg: 0 12px 32px rgba(16,24,40,.18);
+  --lf-radius: 8px;
+  --lf-radius-sm: 6px;
+  --lf-spacing: 1;
+  --lf-control-height: 40px;
+  --lf-font-size: 15px;
+  --lf-line-height: 1.55;
+  --lf-font-body: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lf-font-heading: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lf-heading-weight: 600;
+  --lf-heading-tracking: -0.015em;
+  --lf-label-transform: none;
+  --lf-label-size: 0.85rem;
+  --lf-label-tracking: 0;
+  --lf-nav-background: #FFFFFF;
+  --lf-nav-text: #4A5260;
+  --lf-nav-border: #E1E4E8;
+  --lf-close-filter: none;
+  --lf-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%234A5260' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  --lf-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23FFFFFF' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  --lf-radio: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23FFFFFF'/%3e%3c/svg%3e");
+  --lf-switch-off: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%235F6779'/%3e%3c/svg%3e");
+  --lf-switch-on: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23FFFFFF'/%3e%3c/svg%3e");
+}
+
+/* ---- Midnight: near-black, deep sapphire accent, serif headings and small spaced capitals for labels. Quiet, premium, no glow. */
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --lf-background: #06070A;
+  --lf-surface: #0C0E13;
+  --lf-surface-secondary: #11141A;
+  --lf-surface-hover: #161A22;
+  --lf-surface-active: #1C212B;
+  --lf-border: #1C202A;
+  --lf-border-strong: #2E3544;
+  --lf-text: #ECEEF3;
+  --lf-text-secondary: #AEB4C2;
+  --lf-text-muted: #8A92A3;
+  --lf-text-disabled: #596071;
+  --lf-accent: #3C63C0;
+  --lf-accent-hover: #34579F;
+  --lf-accent-active: #2C4A88;
+  --lf-accent-soft: rgba(63,103,201,.16);
+  --lf-accent-text: #86A3EC;
+  --lf-on-accent: #FFFFFF;
+  --lf-success: #4FAE82;
+  --lf-warning: #D2A24A;
+  --lf-error: #E0716B;
+  --lf-info: #6F93E0;
+  --lf-success-soft: rgba(79,174,130,.13);
+  --lf-warning-soft: rgba(210,162,74,.13);
+  --lf-error-soft: rgba(224,113,107,.13);
+  --lf-info-soft: rgba(111,147,224,.14);
+  --lf-selection: rgba(63,103,201,.26);
+  --lf-focus: #8FAAF0;
+  --lf-input-background: #090B0F;
+  --lf-input-border: #5A6275;
+  --lf-progress-track: #1C212B;
+  --lf-progress-fill: #3F67C9;
+  --lf-shadow: none;
+  --lf-shadow-lg: 0 16px 40px rgba(0,0,0,.7);
+  --lf-radius: 4px;
+  --lf-radius-sm: 3px;
+  --lf-spacing: 1;
+  --lf-control-height: 36px;
+  --lf-font-size: 15px;
+  --lf-line-height: 1.6;
+  --lf-font-body: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lf-font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --lf-heading-weight: 500;
+  --lf-heading-tracking: 0.01em;
+  --lf-label-transform: uppercase;
+  --lf-label-size: 0.72rem;
+  --lf-label-tracking: 0.09em;
+  --lf-nav-background: #06070A;
+  --lf-nav-text: #AEB4C2;
+  --lf-nav-border: #1C202A;
+  --lf-close-filter: invert(1) grayscale(100%) brightness(200%);
+  --lf-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23AEB4C2' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  --lf-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23FFFFFF' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  --lf-radio: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23FFFFFF'/%3e%3c/svg%3e");
+  --lf-switch-off: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%238A92A3'/%3e%3c/svg%3e");
+  --lf-switch-on: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23FFFFFF'/%3e%3c/svg%3e");
+}
+
+/* ---- Classic: established desktop software. Warm gray, visible borders, square corners, bevelled buttons, denser spacing, Tahoma-style type. */
+[data-theme="classic"] {
+  color-scheme: light;
+  --lf-background: #E9E6DF;
+  --lf-surface: #FFFFFF;
+  --lf-surface-secondary: #F3F1EC;
+  --lf-surface-hover: #E4E1DA;
+  --lf-surface-active: #D3D0C8;
+  --lf-border: #A9A59B;
+  --lf-border-strong: #6F6B62;
+  --lf-text: #1A1A1A;
+  --lf-text-secondary: #3B3B3B;
+  --lf-text-muted: #55524B;
+  --lf-text-disabled: #8A877F;
+  --lf-accent: #1F4B8F;
+  --lf-accent-hover: #173B73;
+  --lf-accent-active: #102C57;
+  --lf-accent-soft: #D9E3F3;
+  --lf-accent-text: #1F4B8F;
+  --lf-on-accent: #FFFFFF;
+  --lf-success: #1E6B34;
+  --lf-warning: #8A5A00;
+  --lf-error: #A52A2A;
+  --lf-info: #1F4B8F;
+  --lf-success-soft: #DDEEDD;
+  --lf-warning-soft: #F6E7C6;
+  --lf-error-soft: #F3D9D9;
+  --lf-info-soft: #D9E3F3;
+  --lf-selection: #C9D8EE;
+  --lf-focus: #000000;
+  --lf-input-background: #FFFFFF;
+  --lf-input-border: #6F6B62;
+  --lf-progress-track: #D3D0C8;
+  --lf-progress-fill: #1F4B8F;
+  --lf-shadow: none;
+  --lf-shadow-lg: 4px 4px 0 rgba(0,0,0,.35);
+  --lf-radius: 2px;
+  --lf-radius-sm: 2px;
+  --lf-spacing: 0.8;
+  --lf-control-height: 30px;
+  --lf-font-size: 13.5px;
+  --lf-line-height: 1.45;
+  --lf-font-body: Tahoma, Verdana, "Segoe UI", Geneva, sans-serif;
+  --lf-font-heading: Tahoma, Verdana, "Segoe UI", Geneva, sans-serif;
+  --lf-heading-weight: 700;
+  --lf-heading-tracking: 0;
+  --lf-label-transform: none;
+  --lf-label-size: 0.85rem;
+  --lf-label-tracking: 0;
+  --lf-nav-background: #D6D2C9;
+  --lf-nav-text: #1A1A1A;
+  --lf-nav-border: #6F6B62;
+  --lf-close-filter: none;
+  --lf-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%233B3B3B' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  --lf-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23FFFFFF' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  --lf-radio: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23FFFFFF'/%3e%3c/svg%3e");
+  --lf-switch-off: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%2355524B'/%3e%3c/svg%3e");
+  --lf-switch-on: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23FFFFFF'/%3e%3c/svg%3e");
+}
+
+/* ---- Terminal: technical and developer-oriented but still a normal app. Charcoal, one amber accent, monospace only for labels, numbers and status, strong separators. */
+[data-theme="terminal"] {
+  color-scheme: dark;
+  --lf-background: #0E100F;
+  --lf-surface: #141716;
+  --lf-surface-secondary: #1A1E1C;
+  --lf-surface-hover: #212623;
+  --lf-surface-active: #2A302D;
+  --lf-border: #2C332F;
+  --lf-border-strong: #4A564F;
+  --lf-text: #D5DBD7;
+  --lf-text-secondary: #A8B1AB;
+  --lf-text-muted: #929C96;
+  --lf-text-disabled: #5C6660;
+  --lf-accent: #E3A92B;
+  --lf-accent-hover: #F0BA45;
+  --lf-accent-active: #C9921F;
+  --lf-accent-soft: rgba(227,169,43,.13);
+  --lf-accent-text: #E8B546;
+  --lf-on-accent: #171006;
+  --lf-success: #6FCF8E;
+  --lf-warning: #E3A92B;
+  --lf-error: #F07B6E;
+  --lf-info: #7FB6C9;
+  --lf-success-soft: rgba(111,207,142,.12);
+  --lf-warning-soft: rgba(227,169,43,.13);
+  --lf-error-soft: rgba(240,123,110,.13);
+  --lf-info-soft: rgba(127,182,201,.13);
+  --lf-selection: rgba(227,169,43,.18);
+  --lf-focus: #E3A92B;
+  --lf-input-background: #0B0D0C;
+  --lf-input-border: #5E6B64;
+  --lf-progress-track: #212623;
+  --lf-progress-fill: #E3A92B;
+  --lf-shadow: none;
+  --lf-shadow-lg: 0 0 0 1px #4A564F, 0 12px 28px rgba(0,0,0,.6);
+  --lf-radius: 2px;
+  --lf-radius-sm: 2px;
+  --lf-spacing: 0.85;
+  --lf-control-height: 32px;
+  --lf-font-size: 14px;
+  --lf-line-height: 1.5;
+  --lf-font-body: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lf-font-heading: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --lf-heading-weight: 600;
+  --lf-heading-tracking: 0;
+  --lf-label-transform: uppercase;
+  --lf-label-size: 0.72rem;
+  --lf-label-tracking: 0.06em;
+  --lf-nav-background: #0E100F;
+  --lf-nav-text: #A8B1AB;
+  --lf-nav-border: #4A564F;
+  --lf-close-filter: invert(1) grayscale(100%) brightness(200%);
+  --lf-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23A8B1AB' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  --lf-check: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23171006' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+  --lf-radio: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23171006'/%3e%3c/svg%3e");
+  --lf-switch-off: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23929C96'/%3e%3c/svg%3e");
+  --lf-switch-on: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23171006'/%3e%3c/svg%3e");
+}
