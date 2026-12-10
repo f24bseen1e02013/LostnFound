@@ -27,9 +27,17 @@ class Settings(BaseSettings):
 
     @field_validator("database_url")
     @classmethod
-    def fix_postgres_scheme(cls, v: str) -> str:
-        # Render/Heroku give "postgres://..."; SQLAlchemy 2 wants "postgresql://...".
-        return "postgresql://" + v[len("postgres://"):] if v.startswith("postgres://") else v
+    def fix_postgres_url(cls, v: str) -> str:
+        # Hosts hand out "postgres://", "postgresql://" or "postgresql+psycopg://" URLs.
+        # We install psycopg2, so always name that driver explicitly.
+        v = v.strip()
+        for prefix in ("postgres://", "postgresql://", "postgresql+psycopg://"):
+            if v.startswith(prefix):
+                v = "postgresql+psycopg2://" + v[len(prefix):]
+                break
+        # psycopg2 does not need Neon's channel_binding option and some builds reject it.
+        v = v.replace("&channel_binding=require", "").replace("channel_binding=require&", "").replace("?channel_binding=require", "")
+        return v
 
     @property
     def cors_list(self) -> list[str]:
