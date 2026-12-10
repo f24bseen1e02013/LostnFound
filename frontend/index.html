@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" data-theme="modern-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>University Lost &amp; Found</title>
+    <script>
+      // Apply the saved theme before first paint (no flash). Falls back to Modern Dark.
+      (function () {
+        var valid = ['modern-dark', 'clean-light', 'midnight', 'classic', 'terminal'];
+        var t = 'modern-dark';
+        try { var s = localStorage.getItem('lf-theme'); if (valid.indexOf(s) !== -1) t = s; } catch (e) {}
+        document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
